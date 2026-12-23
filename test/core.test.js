@@ -47,3 +47,10 @@ test('parseResults reads Hellertown copy counts', () => {
   assert.equal(r.available, 0);
   assert.equal(r.total, 2);
 });
+
+test('English-only subjects: translated edition tags are dropped', () => {
+  const s = cleanSubjects(['Families', 'Familias', 'Familles', 'Journaux intimes', 'Ficción juvenil',
+    'Parques de diversiones', 'Etc. pour la jeunesse', 'Ke xue huan xiang xiao shuo', 'Dinosaurios',
+    'Dinosaurs', 'Greg Heffley (Fictitious character)', 'Astronautes']);
+  assert.deepEqual(s.sort(), ['dinosaurs', 'families', 'greg heffley fictitious character']);
+});

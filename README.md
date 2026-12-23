@@ -22,10 +22,15 @@ Your books are saved in `data/books.json` (back it up with `GET /api/export`).
 
 Content-based filtering:
 
-1. **Features.** Each book becomes a sparse vector of Open Library subjects
-   (cleaned of noise and non-English duplicates), authors, and publication decade.
+1. **Features.** Each book becomes a sparse vector of Open Library subjects,
+   authors, and publication decade. Open Library merges subjects from every
+   edition, translations included ("Families", "Familias", "Familles"), so only
+   subjects made of English words are kept (`lib/english-words.txt`, from the
+   SCOWL word list via Debian's `wamerican`).
 2. **TF‑IDF.** Features are weighted by inverse document frequency across all
    books in play, so specific subjects ("generation ships") outweigh generic ones.
+   Features found in only one book are dropped (min_df = 2): they can't link two
+   books.
 3. **Preference.** Each book you've read gets a weight in [‑1, 1]: stars
    (1★ = ‑1, 3★ = 0, 5★ = +1) blended with a lexicon-based sentiment score of
    your review (with negation handling: "did not enjoy" counts as negative).
@@ -35,8 +40,11 @@ Content-based filtering:
    by your favorite authors.
 6. **Scoring.** 78% cosine similarity to your profile + 14% Bayesian-averaged
    community rating + 8% popularity.
-7. **Diversity.** Maximal Marginal Relevance (λ = 0.72) re-ranks the list so it
-   isn't all one author or series.
+7. **Diversity.** Maximal Marginal Relevance (λ = 0.72) re-ranks the list, and
+   no author gets more than 3 slots.
+
+"Your taste" lists the subjects that contributed most to the recommendations
+shown.
 
 Each card says why it was picked: the most similar book you liked, plus the
 shared subjects that contributed most.

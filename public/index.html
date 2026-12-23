@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Shelf">
+  <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16191a" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Shelf</title>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="screen-title">My Books</h1>
+    <p id="screen-sub" class="sub"></p>
+  </header>
+
+  <main>
+    <!-- My Books -->
+    <section id="view-books" class="view active" aria-labelledby="screen-title">
+      <div id="books-empty" class="empty hidden">
+        <p class="empty-title">Your shelf is empty</p>
+        <p>Add a few books you've read and rate them. Shelf learns your taste from your ratings and reviews.</p>
+        <button class="btn primary" data-go="add">Add your first book</button>
+      </div>
+      <ul id="book-list" class="cards"></ul>
+    </section>
+
+    <!-- Add -->
+    <section id="view-add" class="view">
+      <form id="search-form" class="search" role="search">
+        <input id="search-input" type="search" placeholder="Search title or author" autocomplete="off" enterkeyhint="search" aria-label="Search for a book">
+      </form>
+      <ul id="search-results" class="results"></ul>
+      <p id="search-status" class="status"></p>
+      <button id="manual-add" class="btn link hidden" type="button">Can't find it? Add it manually</button>
+    </section>
+
+    <!-- For You -->
+    <section id="view-recs" class="view">
+      <div id="taste" class="taste hidden">
+        <p class="label">Your taste</p>
+        <div id="taste-chips" class="chips"></div>
+      </div>
+      <div class="rec-controls hidden" id="rec-controls">
+        <label class="toggle">
+          <input type="checkbox" id="only-available">
+          <span>On the shelf at Hellertown only</span>
+        </label>
+        <button class="btn small" id="refresh-recs" type="button">Refresh</button>
+      </div>
+      <p id="recs-status" class="status"></p>
+      <ul id="rec-list" class="cards"></ul>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-go="books" class="tab active" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5.5l3.6-1 3.6 14.6-3.6 1z"/></svg>
+      <span>My Books</span>
+    </button>
+    <button data-go="add" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+      <span>Add</span>
+    </button>
+    <button data-go="recs" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+      <span>For You</span>
+    </button>
+  </nav>
+
+  <!-- Book editor sheet -->
+  <dialog id="sheet" class="sheet">
+    <form id="book-form" method="dialog">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <img id="f-cover" class="cover lg" alt="">
+        <div>
+          <input id="f-title" class="title-input" placeholder="Title" required aria-label="Title">
+          <input id="f-author" class="author-input" placeholder="Author" aria-label="Author">
+        </div>
+      </div>
+
+      <fieldset class="stars" id="f-stars">
+        <legend>Your rating</legend>
+        <div class="star-row"></div>
+      </fieldset>
+
+      <label class="field">
+        <span>Review</span>
+        <textarea id="f-review" rows="5" placeholder="What did you like or dislike? Your words count toward recommendations."></textarea>
+      </label>
+
+      <label class="field">
+        <span>Finished on</span>
+        <input id="f-date" type="date">
+      </label>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn danger hidden" id="f-delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="f-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="f-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

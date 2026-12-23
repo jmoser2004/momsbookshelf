@@ -1,0 +1,12 @@
+{
+  "name": "booksearch",
+  "version": "1.0.0",
+  "description": "Reading log + recommendations with Hellertown Area Library availability",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

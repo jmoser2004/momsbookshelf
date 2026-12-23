@@ -17,17 +17,15 @@
 <body>
   <header class="topbar">
     <h1 id="screen-title">My Books</h1>
-    <p id="screen-sub" class="sub"></p>
   </header>
 
   <main>
     <!-- My Books -->
     <section id="view-books" class="view active" aria-labelledby="screen-title">
       <div id="books-empty" class="empty hidden">
-        <p class="empty-title">Your shelf is empty</p>
-        <p>Add a few books you've read and rate them. Shelf learns your taste from your ratings and reviews.</p>
-        <button class="btn primary" data-go="add">Add your first book</button>
-        <button class="btn link" type="button" data-import>Or import from Goodreads</button>
+        <p class="empty-title">No books yet</p>
+        <button class="btn primary" data-go="add">Add a book</button>
+        <button class="btn link" type="button" data-import>Import from Goodreads</button>
       </div>
       <ul id="book-list" class="cards"></ul>
     </section>
@@ -35,28 +33,21 @@
     <!-- Add -->
     <section id="view-add" class="view">
       <form id="search-form" class="search" role="search">
-        <input id="search-input" type="search" placeholder="Search title or author" autocomplete="off" enterkeyhint="search" aria-label="Search for a book">
+        <input id="search-input" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search" aria-label="Search for a book">
       </form>
       <ul id="search-results" class="results"></ul>
       <p id="search-status" class="status"></p>
-      <button id="manual-add" class="btn link hidden" type="button">Can't find it? Add it manually</button>
+      <button id="manual-add" class="btn link hidden" type="button">Add manually</button>
 
-      <button class="import-card" type="button" data-import>
-        <span class="action-icon" aria-hidden="true">⇪</span>
-        <span><b>Import from Goodreads</b><small>Bring in your read shelf with ratings and reviews.</small></span>
-      </button>
+      <button class="btn link import-link" type="button" data-import>Import from Goodreads</button>
     </section>
 
-    <!-- For You -->
+    <!-- Recommendations -->
     <section id="view-recs" class="view">
-      <div id="taste" class="taste hidden">
-        <p class="label">Your taste</p>
-        <div id="taste-chips" class="chips"></div>
-      </div>
       <div class="rec-controls hidden" id="rec-controls">
         <label class="toggle">
           <input type="checkbox" id="only-available">
-          <span>On the shelf at Hellertown only</span>
+          <span>Available only</span>
         </label>
         <button class="btn small" id="refresh-recs" type="button">Refresh</button>
       </div>
@@ -64,7 +55,7 @@
       <ul id="rec-list" class="cards"></ul>
 
       <details id="hidden-wrap" class="hidden-wrap hidden">
-        <summary>Hidden from recommendations (<span id="hidden-count">0</span>)</summary>
+        <summary>Hidden (<span id="hidden-count">0</span>)</summary>
         <ul id="hidden-list" class="hidden-list"></ul>
       </details>
     </section>
@@ -98,17 +89,17 @@
       </div>
 
       <fieldset class="stars" id="f-stars">
-        <legend>Your rating</legend>
+        <legend>Rating</legend>
         <div class="star-row"></div>
       </fieldset>
 
       <label class="field">
         <span>Review</span>
-        <textarea id="f-review" rows="5" placeholder="What did you like or dislike? Your words count toward recommendations."></textarea>
+        <textarea id="f-review" rows="5"></textarea>
       </label>
 
       <label class="field">
-        <span>Finished on</span>
+        <span>Date read</span>
         <input id="f-date" type="date">
       </label>
 
@@ -136,15 +127,15 @@
       <div class="action-list">
         <button type="button" class="action" id="a-add">
           <span class="action-icon" aria-hidden="true">＋</span>
-          <span><b>Add to My Books</b><small>Already read it? Rate it and it shapes your taste.</small></span>
+          <b>Add to My Books</b>
         </button>
         <button type="button" class="action" id="a-dismiss">
           <span class="action-icon" aria-hidden="true">✕</span>
-          <span><b>Not interested</b><small>Hide it and show fewer books like it.</small></span>
+          <b>Not interested</b>
         </button>
         <a class="action" id="a-catalog" target="_blank" rel="noopener">
           <span class="action-icon" aria-hidden="true">↗</span>
-          <span><b id="a-catalog-label">Open in Hellertown catalog</b><small>See copies or place a hold.</small></span>
+          <b id="a-catalog-label">Open in catalog</b>
         </a>
       </div>
       <button type="button" class="btn block" id="a-cancel">Cancel</button>
@@ -159,14 +150,12 @@
 
       <div id="i-start">
         <ol class="steps">
-          <li>In Safari (the Goodreads app can't export), open
-            <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>
-            and sign in.</li>
-          <li>Tap <b>Export Library</b>. After a minute a download link appears; tap it to save the CSV file.</li>
-          <li>Choose that file here. Books on your <b>read</b> shelf come in with your stars, reviews and read dates.</li>
+          <li>In Safari, open <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>.</li>
+          <li>Tap <b>Export Library</b> and download the file.</li>
+          <li>Choose it below.</li>
         </ol>
         <label class="btn primary block file-btn">
-          Choose export file
+          Choose file
           <input id="i-file" type="file" accept=".csv,text/csv" hidden>
         </label>
         <p id="i-error" class="i-error" role="alert"></p>
@@ -175,14 +164,12 @@
       <div id="i-progress" class="hidden">
         <progress id="i-bar" max="1" value="0"></progress>
         <p id="i-status" class="i-status"></p>
-        <p class="i-note">Each book is matched on Open Library for its subjects, which takes a moment per book. You can leave this open or close it; the import keeps running.</p>
       </div>
 
       <div id="i-done" class="hidden">
         <ul id="i-summary" class="i-summary"></ul>
         <details id="i-unmatched-wrap" class="hidden-wrap hidden">
-          <summary>Couldn't match on Open Library (<span id="i-unmatched-count"></span>)</summary>
-          <p class="i-note">These are on your shelf, but without subject tags they don't affect recommendations.</p>
+          <summary>Not matched (<span id="i-unmatched-count"></span>)</summary>
           <ul id="i-unmatched" class="i-unmatched"></ul>
         </details>
       </div>

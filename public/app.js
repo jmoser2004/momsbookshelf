@@ -53,7 +53,7 @@ let hidden = []; // dismissed recommendations
 const availability = new Map(); // workKey -> result
 
 // ---------- navigation ----------
-const TITLES = { books: 'My Books', add: 'Add a Book', recs: 'For You' };
+const TITLES = { books: 'My Books', add: 'Add a Book', recs: 'Find new books' };
 function go(view) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
   document.querySelectorAll('.tab').forEach((t) => {
@@ -62,7 +62,6 @@ function go(view) {
     on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current');
   });
   $('#screen-title').textContent = TITLES[view];
-  updateSubtitle(view);
   window.scrollTo({ top: 0 });
   if (view === 'add') setTimeout(() => $('#search-input').focus(), 50);
   if (view === 'recs') loadRecs();
@@ -72,17 +71,6 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
   if (b) go(b.dataset.go);
 });
-
-function updateSubtitle(view) {
-  const sub = $('#screen-sub');
-  if (view === 'books') {
-    sub.textContent = books.length ? `${books.length} book${books.length === 1 ? '' : 's'} read` : '';
-  } else if (view === 'add') {
-    sub.textContent = 'Search Open Library';
-  } else {
-    sub.textContent = 'Checked against Hellertown Area Library';
-  }
-}
 
 // ---------- my books ----------
 async function loadBooks() {
@@ -101,7 +89,6 @@ function renderBooks() {
         ${b.review ? `<p class="excerpt">${esc(b.review)}</p>` : ''}
       </div>
     </button></li>`).join('');
-  if ($('#view-books').classList.contains('active')) updateSubtitle('books');
 }
 $('#book-list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-edit]');
@@ -134,7 +121,7 @@ async function runSearch() {
     const results = await api(`/api/lookup?q=${encodeURIComponent(q)}`);
     if (seq !== searchSeq) return;
     lastResults = results;
-    $('#search-status').textContent = results.length ? '' : 'No matches found.';
+    $('#search-status').textContent = results.length ? '' : 'No results';
     $('#search-results').innerHTML = results.map((r, i) => {
       const have = books.some((b) => b.workKey && b.workKey === r.workKey);
       return `<li><button class="card" data-pick="${i}">
@@ -142,13 +129,13 @@ async function runSearch() {
         <div>
           <h3>${esc(r.title)}</h3>
           <p class="by">${esc(r.authors.slice(0, 2).join(', ') || 'Unknown author')}${r.year ? ` · ${r.year}` : ''}</p>
-          ${have ? '<p class="why">Already on your shelf</p>' : ''}
+          ${have ? '<p class="why">On your shelf</p>' : ''}
         </div>
       </button></li>`;
     }).join('');
     $('#manual-add').classList.remove('hidden');
   } catch (err) {
-    if (seq === searchSeq) $('#search-status').textContent = `Search failed: ${err.message}`;
+    if (seq === searchSeq) $('#search-status').textContent = err.message;
   }
 }
 $('#search-results').addEventListener('click', (e) => {
@@ -192,7 +179,7 @@ function openSheet(existing, picked, origin = 'add') {
   $('#f-date').value = existing?.dateRead || new Date().toISOString().slice(0, 10);
   setStars(existing?.rating || 0);
   $('#f-delete').classList.toggle('hidden', !existing);
-  $('#f-save').textContent = existing ? 'Save' : 'Add to shelf';
+  $('#f-save').textContent = existing ? 'Save' : 'Add to your Shelf';
   sheet.showModal();
 }
 $('#f-cancel').addEventListener('click', () => sheet.close());
@@ -219,7 +206,7 @@ $('#book-form').addEventListener('submit', async (e) => {
     else await api('/api/books', { method: 'POST', body: payload });
     sheet.close();
     await loadBooks();
-    toast(id ? 'Saved' : 'Added to your shelf');
+    toast(id ? 'Saved' : 'Added');
     if (!id && origin === 'recs') {
       dropRec(base.workKey);
       refreshRecsQuietly();
@@ -236,11 +223,11 @@ $('#book-form').addEventListener('submit', async (e) => {
   }
 });
 $('#f-delete').addEventListener('click', async () => {
-  if (!editing?.id || !confirm('Remove this book from your shelf?')) return;
+  if (!editing?.id || !confirm('Delete this book?')) return;
   await api(`/api/books/${editing.id}`, { method: 'DELETE' });
   sheet.close();
   await loadBooks();
-  toast('Removed');
+  toast('Deleted');
 });
 
 // ---------- recommendations ----------
@@ -251,9 +238,8 @@ async function loadRecs(force = false, { quiet = false } = {}) {
   if (!books.length) {
     recs = null;
     $('#rec-list').innerHTML = '';
-    $('#taste').classList.add('hidden');
     $('#rec-controls').classList.add('hidden');
-    $('#recs-status').textContent = 'Add and rate a few books first, and recommendations will appear here.';
+    $('#recs-status').textContent = 'Rate a few books to get recommendations.';
     renderHidden();
     return;
   }
@@ -262,7 +248,7 @@ async function loadRecs(force = false, { quiet = false } = {}) {
 
   const seq = ++recsSeq;
   if (!quiet) {
-    $('#recs-status').textContent = 'Reading your shelf and finding books…';
+    $('#recs-status').textContent = 'Loading…';
     $('#rec-list').innerHTML = '';
   }
   try {
@@ -273,7 +259,7 @@ async function loadRecs(force = false, { quiet = false } = {}) {
     renderRecs();
     checkAllAvailability();
   } catch (err) {
-    if (seq === recsSeq) $('#recs-status').textContent = `Couldn't load recommendations: ${err.message}`;
+    if (seq === recsSeq) $('#recs-status').textContent = err.message;
   }
 }
 
@@ -295,12 +281,10 @@ $('#only-available').addEventListener('change', renderRecs);
 
 function availHTML(r) {
   const a = availability.get(r.workKey);
-  if (!a) return '<span class="avail loading"><span class="dot"></span>Checking Hellertown…</span>';
-  if (a.status === 'error') return '<span class="avail error">Catalog unavailable</span>';
-  if (a.status === 'not_owned') return '<span class="avail not_owned">Not in Hellertown\'s collection</span>';
-  const label = a.status === 'available'
-    ? `On the shelf · ${a.available} of ${a.total}`
-    : `All ${a.total} checked out · place a hold`;
+  if (!a) return '<span class="avail loading"><span class="dot"></span>Checking…</span>';
+  if (a.status === 'error') return '<span class="avail error">Catalog error</span>';
+  if (a.status === 'not_owned') return '<span class="avail not_owned">Not at library</span>';
+  const label = a.status === 'available' ? `Available ${a.available}/${a.total}` : 'Checked out';
   return `<span class="avail ${a.status}"><span class="dot"></span>${label}</span>
     ${a.callNumber ? `<span class="callno">${esc(a.callNumber)}</span>` : ''}`;
 }
@@ -309,8 +293,6 @@ function renderRecs() {
   renderHidden();
   if (!recs) return;
   const list = recs.recommendations;
-  $('#taste').classList.toggle('hidden', !recs.profile.length);
-  $('#taste-chips').innerHTML = recs.profile.map((s) => `<span class="chip">${esc(s)}</span>`).join('');
   $('#rec-controls').classList.toggle('hidden', !list.length);
 
   const onlyAvail = $('#only-available').checked;
@@ -318,20 +300,16 @@ function renderRecs() {
   const pending = list.some((r) => !availability.has(r.workKey));
 
   $('#recs-status').textContent = !list.length
-    ? 'No recommendations yet. Try rating a few more books highly.'
-    : onlyAvail && !shown.length ? (pending ? 'Checking the catalog…' : 'None of these are on the shelf right now.') : '';
+    ? 'No recommendations yet.'
+    : onlyAvail && !shown.length ? (pending ? 'Checking…' : 'None available.') : '';
 
   $('#rec-list').innerHTML = shown.map((r) => {
-    const why = [];
-    if (r.similarTo) why.push(`Because you liked <b>${esc(r.similarTo)}</b>`);
-    if (r.because.length) why.push(esc(r.because.slice(0, 3).join(' · ')));
     return `<li><button class="card" data-rec="${esc(r.workKey)}" aria-haspopup="dialog">
       ${coverHTML(r)}
       <div>
-        <span class="match" title="How closely this matches your taste">${r.match}%</span>
         <h3>${esc(r.title)}</h3>
         <p class="by">${esc(r.authors.slice(0, 2).join(', '))}${r.year ? ` · ${r.year}` : ''}</p>
-        ${why.length ? `<p class="why">${why.join('<br>')}</p>` : ''}
+        ${r.similarTo ? `<p class="why">Because you liked <b>${esc(r.similarTo)}</b></p>` : ''}
         <div class="avail-slot">${availHTML(r)}</div>
       </div>
     </button></li>`;
@@ -357,7 +335,7 @@ $('#hidden-list').addEventListener('click', async (e) => {
 async function restore(id) {
   try {
     await api(`/api/dismissed/${id}`, { method: 'DELETE' });
-    toast('Restored to recommendations');
+    toast('Restored');
   } catch (err) {
     toast(err.message);
   }
@@ -405,9 +383,7 @@ function renderActionAvail() {
   const href = a?.recordUrl || a?.catalogUrl;
   link.classList.toggle('hidden', !href);
   if (href) link.href = href;
-  $('#a-catalog-label').textContent = a?.status === 'checked_out'
-    ? 'Place a hold at Hellertown'
-    : a?.status === 'not_owned' ? 'Search Hellertown catalog' : 'Open in Hellertown catalog';
+  $('#a-catalog-label').textContent = a?.status === 'checked_out' ? 'Place hold' : 'Open in catalog';
 }
 
 $('#a-add').addEventListener('click', () => {
@@ -422,7 +398,7 @@ $('#a-dismiss').addEventListener('click', async () => {
   dropRec(r.workKey);
   try {
     const saved = await api('/api/dismissed', { method: 'POST', body: r });
-    toast('Hidden · fewer books like this', { label: 'Undo', run: () => restore(saved.id) });
+    toast('Hidden', { label: 'Undo', run: () => restore(saved.id) });
   } catch (err) {
     toast(err.message);
   }
@@ -481,7 +457,7 @@ function pollImport() {
       await loadBooks();
       recs = null; // the shelf changed a lot; rebuild recommendations from scratch next time
       showImportStep('done');
-      if (!importSheet.open) toast(`Goodreads import finished: ${job.imported} books added`);
+      if (!importSheet.open) toast(`Imported ${job.imported} books`);
       importJobId = null;
     } catch {
       pollImport(); // transient network blip: keep trying
@@ -492,17 +468,17 @@ function pollImport() {
 function renderImport(job) {
   $('#i-bar').max = Math.max(1, job.total);
   $('#i-bar').value = job.processed;
-  $('#i-status').textContent = `Matching books… ${job.processed} of ${job.total}`;
+  $('#i-status').textContent = `${job.processed} / ${job.total}`;
   if (job.status === 'running') return;
 
   const rows = [
-    ['Added to your shelf', job.imported],
-    ...(job.unmatched ? [['without an Open Library match', job.unmatched, 'sub']] : []),
-    ['Already on your shelf', job.alreadyHere],
-    ['Skipped (to-read and other shelves)', job.skippedOtherShelves],
+    ['Added', job.imported],
+    ...(job.unmatched ? [['Not matched', job.unmatched, 'sub']] : []),
+    ['Already added', job.alreadyHere],
+    ['Skipped (unread)', job.skippedOtherShelves],
   ];
   $('#i-summary').innerHTML = (job.status === 'failed'
-    ? `<li><span>Import stopped: ${esc(job.error || 'unknown error')}</span></li>` : '')
+    ? `<li><span>Failed: ${esc(job.error || 'unknown error')}</span></li>` : '')
     + rows.map(([label, n, cls = '']) => `<li class="${cls}"><span>${label}</span><b>${n}</b></li>`).join('');
   $('#i-unmatched-wrap').classList.toggle('hidden', !job.unmatchedTitles.length);
   $('#i-unmatched-count').textContent = job.unmatchedTitles.length;

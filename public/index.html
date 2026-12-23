@@ -27,6 +27,7 @@
         <p class="empty-title">Your shelf is empty</p>
         <p>Add a few books you've read and rate them. Shelf learns your taste from your ratings and reviews.</p>
         <button class="btn primary" data-go="add">Add your first book</button>
+        <button class="btn link" type="button" data-import>Or import from Goodreads</button>
       </div>
       <ul id="book-list" class="cards"></ul>
     </section>
@@ -39,6 +40,11 @@
       <ul id="search-results" class="results"></ul>
       <p id="search-status" class="status"></p>
       <button id="manual-add" class="btn link hidden" type="button">Can't find it? Add it manually</button>
+
+      <button class="import-card" type="button" data-import>
+        <span class="action-icon" aria-hidden="true">⇪</span>
+        <span><b>Import from Goodreads</b><small>Bring in your read shelf with ratings and reviews.</small></span>
+      </button>
     </section>
 
     <!-- For You -->
@@ -142,6 +148,46 @@
         </a>
       </div>
       <button type="button" class="btn block" id="a-cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Goodreads import -->
+  <dialog id="import" class="sheet" aria-labelledby="i-title">
+    <div class="sheet-body">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <h2 id="i-title" class="a-title">Import from Goodreads</h2>
+
+      <div id="i-start">
+        <ol class="steps">
+          <li>In Safari (the Goodreads app can't export), open
+            <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>
+            and sign in.</li>
+          <li>Tap <b>Export Library</b>. After a minute a download link appears; tap it to save the CSV file.</li>
+          <li>Choose that file here. Books on your <b>read</b> shelf come in with your stars, reviews and read dates.</li>
+        </ol>
+        <label class="btn primary block file-btn">
+          Choose export file
+          <input id="i-file" type="file" accept=".csv,text/csv" hidden>
+        </label>
+        <p id="i-error" class="i-error" role="alert"></p>
+      </div>
+
+      <div id="i-progress" class="hidden">
+        <progress id="i-bar" max="1" value="0"></progress>
+        <p id="i-status" class="i-status"></p>
+        <p class="i-note">Each book is matched on Open Library for its subjects, which takes a moment per book. You can leave this open or close it; the import keeps running.</p>
+      </div>
+
+      <div id="i-done" class="hidden">
+        <ul id="i-summary" class="i-summary"></ul>
+        <details id="i-unmatched-wrap" class="hidden-wrap hidden">
+          <summary>Couldn't match on Open Library (<span id="i-unmatched-count"></span>)</summary>
+          <p class="i-note">These are on your shelf, but without subject tags they don't affect recommendations.</p>
+          <ul id="i-unmatched" class="i-unmatched"></ul>
+        </details>
+      </div>
+
+      <button type="button" class="btn block" id="i-close">Close</button>
     </div>
   </dialog>
 

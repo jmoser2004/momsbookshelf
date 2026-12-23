@@ -8,6 +8,8 @@ import { searchBooks } from './lib/openlibrary.js';
 import { checkAvailability } from './lib/catalog.js';
 import { recommend } from './lib/recommender.js';
 import { openDb, DuplicateBookError } from './lib/db.js';
+import { parseGoodreadsExport, GoodreadsFormatError } from './lib/goodreads.js';
+import { startGoodreadsImport, getImportJob } from './lib/importer.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -34,12 +36,17 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function body(req) {
+async function rawBody(req, limit) {
   let s = '';
   for await (const chunk of req) {
     s += chunk;
-    if (s.length > 1e6) throw new Error('Body too large');
+    if (s.length > limit) throw new HttpError(413, 'Upload is too large');
   }
+  return s;
+}
+
+async function body(req) {
+  const s = await rawBody(req, 1e6);
   try {
     return s ? JSON.parse(s) : {};
   } catch {
@@ -114,6 +121,28 @@ async function api(req, res, url) {
     store.delete(d[1]);
     res.writeHead(204);
     return res.end();
+  }
+
+  // Goodreads import: the client uploads the export CSV as text; the import runs
+  // in the background and the client polls for progress.
+  if (p === '/api/import/goodreads' && req.method === 'POST') {
+    let entries;
+    try {
+      entries = parseGoodreadsExport(await rawBody(req, 25e6));
+    } catch (err) {
+      if (err instanceof GoodreadsFormatError) return send(res, 400, { error: err.message });
+      throw err;
+    }
+    if (!entries.some((e) => e.shelf === 'read')) {
+      return send(res, 400, { error: 'No books on your Goodreads "read" shelf were found in this file' });
+    }
+    return send(res, 202, startGoodreadsImport(store, entries));
+  }
+
+  const imp = p.match(/^\/api\/import\/([\w-]+)$/);
+  if (imp && req.method === 'GET') {
+    const job = getImportJob(imp[1]);
+    return job ? send(res, 200, job) : send(res, 404, { error: 'No such import' });
   }
 
   if (p === '/api/lookup' && req.method === 'GET') {

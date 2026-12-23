@@ -432,6 +432,89 @@ $('#a-dismiss').addEventListener('click', async () => {
 $('#a-cancel').addEventListener('click', () => actions.close());
 actions.addEventListener('click', (e) => { if (e.target === actions) actions.close(); });
 
+// ---------- Goodreads import ----------
+const importSheet = $('#import');
+let importJobId = null;
+let importTimer = null;
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-import]')) return;
+  if (!importJobId) showImportStep('start');
+  importSheet.showModal();
+});
+
+function showImportStep(step) {
+  for (const s of ['start', 'progress', 'done']) $(`#i-${s}`).classList.toggle('hidden', s !== step);
+  $('#i-close').textContent = step === 'done' ? 'Done' : 'Close';
+  if (step === 'start') { $('#i-error').textContent = ''; $('#i-file').value = ''; }
+}
+
+$('#i-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('#i-error').textContent = '';
+  try {
+    const res = await fetch('/api/import/goodreads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/csv' },
+      body: await file.text(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    importJobId = data.id;
+    showImportStep('progress');
+    renderImport(data);
+    pollImport();
+  } catch (err) {
+    $('#i-error').textContent = err.message;
+    e.target.value = '';
+  }
+});
+
+function pollImport() {
+  clearTimeout(importTimer);
+  importTimer = setTimeout(async () => {
+    try {
+      const job = await api(`/api/import/${importJobId}`);
+      renderImport(job);
+      if (job.status === 'running') return pollImport();
+      await loadBooks();
+      recs = null; // the shelf changed a lot; rebuild recommendations from scratch next time
+      showImportStep('done');
+      if (!importSheet.open) toast(`Goodreads import finished: ${job.imported} books added`);
+      importJobId = null;
+    } catch {
+      pollImport(); // transient network blip: keep trying
+    }
+  }, 1000);
+}
+
+function renderImport(job) {
+  $('#i-bar').max = Math.max(1, job.total);
+  $('#i-bar').value = job.processed;
+  $('#i-status').textContent = `Matching books… ${job.processed} of ${job.total}`;
+  if (job.status === 'running') return;
+
+  const rows = [
+    ['Added to your shelf', job.imported],
+    ...(job.unmatched ? [['without an Open Library match', job.unmatched, 'sub']] : []),
+    ['Already on your shelf', job.alreadyHere],
+    ['Skipped (to-read and other shelves)', job.skippedOtherShelves],
+  ];
+  $('#i-summary').innerHTML = (job.status === 'failed'
+    ? `<li><span>Import stopped: ${esc(job.error || 'unknown error')}</span></li>` : '')
+    + rows.map(([label, n, cls = '']) => `<li class="${cls}"><span>${label}</span><b>${n}</b></li>`).join('');
+  $('#i-unmatched-wrap').classList.toggle('hidden', !job.unmatchedTitles.length);
+  $('#i-unmatched-count').textContent = job.unmatchedTitles.length;
+  $('#i-unmatched').innerHTML = job.unmatchedTitles.map((t) => `<li>${esc(t)}</li>`).join('');
+}
+
+$('#i-close').addEventListener('click', () => {
+  importSheet.close();
+  if (!$('#i-done').classList.contains('hidden')) go('books');
+});
+importSheet.addEventListener('click', (e) => { if (e.target === importSheet) importSheet.close(); });
+
 // ---------- boot ----------
 await loadBooks();
 go(['books', 'add', 'recs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'books');

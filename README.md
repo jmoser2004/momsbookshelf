@@ -35,6 +35,25 @@ Back up by copying `data/shelf.db` while the server is stopped, or download a
 JSON export from `/api/export`. `DB_FILE`, `PORT` and `HOST` env vars override
 the defaults.
 
+## Importing from Goodreads
+
+Goodreads has no public API, so import uses its library export:
+
+1. In Safari, open <https://www.goodreads.com/review/import>, tap **Export
+   Library**, and download the CSV when the link appears.
+2. In Shelf, go to **Add → Import from Goodreads** and choose the file.
+
+Books on your **read** shelf come in with stars (0 = unrated), reviews (HTML
+stripped), read dates, and Goodreads' "date added" as their shelf position;
+other shelves are skipped. Each book is matched on Open Library (ISBN first,
+then title + author, preferring the record with the most ratings and subject
+tags) to get the subjects the recommender needs. Unmatched books are still
+added but don't affect recommendations; the summary lists them. Goodreads book
+IDs are stored, so re-importing a newer export only adds new books.
+
+The import runs in the background (`POST /api/import/goodreads`, then poll
+`GET /api/import/:id`). 14 books took about 3 seconds in testing; a library of several hundred takes a few minutes.
+
 ## How recommendations work (`lib/recommender.js`)
 
 Content-based filtering:

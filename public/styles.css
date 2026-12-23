@@ -241,3 +241,26 @@ img.cover.broken, img.cover:not([src]) { color: transparent; font-size: 0; }
 }
 .hidden-list b { display: block; color: var(--ink); font-weight: 600; }
 .hidden-list span { font-size: 13px; }
+
+/* Goodreads import */
+.import-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 24px;
+  padding: 14px; text-align: left; cursor: pointer; color: var(--ink);
+  background: var(--card); border: 0.5px solid var(--line); border-radius: 14px;
+}
+.import-card b { display: block; font-weight: 600; }
+.import-card small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+.steps { padding-left: 20px; margin: 8px 0 18px; font-size: 15px; }
+.steps li { margin-bottom: 10px; }
+.steps a { color: var(--accent); }
+.file-btn { display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.i-error { color: var(--danger); font-size: 14px; min-height: 1em; margin: 6px 0 10px; }
+.i-error:empty { display: none; }
+#i-bar { width: 100%; height: 8px; margin: 14px 0 6px; accent-color: var(--accent); }
+.i-status { font-weight: 600; margin: 4px 0; }
+.i-note { color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
+.i-summary { list-style: none; padding: 0; margin: 10px 0 6px; }
+.i-summary li { padding: 8px 0; border-bottom: 0.5px solid var(--line); display: flex; justify-content: space-between; }
+.i-summary b { font-variant-numeric: tabular-nums; }
+.i-summary li.sub { padding-left: 16px; color: var(--muted); font-size: 14px; }
+.i-unmatched { margin: 0 0 12px; padding-left: 18px; font-size: 13px; color: var(--ink); }

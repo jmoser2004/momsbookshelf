@@ -194,6 +194,16 @@
     </div>
   </dialog>
 
+  <!-- Password -->
+  <dialog id="login" class="login" aria-labelledby="login-title">
+    <form id="login-form">
+      <h2 id="login-title">Shelf</h2>
+      <input id="login-pw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go" aria-label="Password" required>
+      <p id="login-error" class="i-error" role="alert"></p>
+      <button type="submit" class="btn primary block" id="login-btn">Unlock</button>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>

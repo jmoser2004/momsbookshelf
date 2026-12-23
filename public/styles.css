@@ -321,3 +321,18 @@ img.cover.broken, img.cover:not([src]) { color: transparent; font-size: 0; }
 .swatch i { display: block; height: 7px; border-radius: 4px; background: var(--ink); width: 70%; }
 .swatch i + i { background: var(--muted); width: 45%; }
 .swatch b { display: block; height: 12px; width: 34px; border-radius: 6px; background: var(--accent); }
+
+/* Password */
+.login {
+  border: 0; padding: 0; width: min(340px, calc(100% - 40px)); border-radius: 18px;
+  background: var(--card); color: var(--ink); box-shadow: 0 10px 40px rgb(0 0 0 / .2);
+}
+.login::backdrop { background: var(--paper); }
+.login form { padding: 28px 22px 22px; display: grid; gap: 12px; }
+.login h2 { font: 700 28px/1.1 var(--serif); margin: 0 0 6px; text-align: center; }
+.login input {
+  width: 100%; min-height: 48px; padding: 0 14px; font-size: 17px; border-radius: 12px;
+  border: 0.5px solid var(--line); background: var(--paper); -webkit-appearance: none; appearance: none;
+}
+.login input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.login .i-error { margin: 0; text-align: center; }

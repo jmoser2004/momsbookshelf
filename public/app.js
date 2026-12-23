@@ -2,6 +2,31 @@ const $ = (s) => document.querySelector(s);
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cover = (id, size = 'M') => (id ? `https://covers.openlibrary.org/b/id/${id}-${size}.jpg` : '');
 
+// ---------- password ----------
+// A visual gate only: the page asks on every load; the server doesn't check it.
+const PASSWORD = 'ilovemom';
+let loginResolve = null;
+
+function requireLogin() {
+  return new Promise((resolve) => {
+    loginResolve = resolve;
+    $('#login').showModal();
+    setTimeout(() => $('#login-pw').focus(), 50);
+  });
+}
+
+$('#login').addEventListener('cancel', (e) => e.preventDefault()); // Escape can't dismiss it
+$('#login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ($('#login-pw').value === PASSWORD) {
+    $('#login').close();
+    loginResolve();
+  } else {
+    $('#login-error').textContent = 'Wrong password';
+    $('#login-pw').select();
+  }
+});
+
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     ...opts,
@@ -539,5 +564,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appl
 applyTheme(currentTheme());
 
 // ---------- boot ----------
+await requireLogin();
 await loadBooks();
 go(['books', 'add', 'recs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'books');

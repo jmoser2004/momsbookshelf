@@ -1,35 +1,74 @@
+/* ---------- Themes ----------
+   <html data-theme="…"> picks one; "system" follows the iPhone's light/dark
+   setting. Theme selectors aren't limited to :root so the theme menu can
+   preview each one inside a swatch. */
 :root {
-  --paper: #f5efe3;
-  --card: #fffaf1;
-  --ink: #1d2427;
-  --muted: #6b6a63;
-  --line: #e3d9c6;
-  --accent: #2d5b4f;
-  --accent-ink: #fff;
-  --gold: #c08a2b;
-  --ok: #2f7a4a;
-  --ok-bg: #e2f1e6;
-  --warn: #9a5b06;
-  --warn-bg: #fbecd2;
-  --none: #6b6a63;
-  --none-bg: #ece6da;
-  --danger: #a63a2f;
   --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --tabbar-h: 56px;
-  color-scheme: light dark;
+}
+:root, [data-theme="paper"], [data-theme="system"] {
+  --paper: #f5efe3; --card: #fffaf1; --ink: #1d2427; --muted: #6b6a63; --line: #e3d9c6;
+  --accent: #2d5b4f; --accent-ink: #fff; --gold: #c08a2b;
+  --ok: #2f7a4a; --ok-bg: #e2f1e6; --warn: #9a5b06; --warn-bg: #fbecd2;
+  --none: #6b6a63; --none-bg: #ece6da; --danger: #a63a2f;
+  color-scheme: light;
+}
+[data-theme="night"] {
+  --paper: #16191a; --card: #202526; --ink: #ece7dc; --muted: #9c9a92; --line: #333a3b;
+  --accent: #7fbfa8; --accent-ink: #0f1a17; --gold: #e3b45a;
+  --ok: #8fd6a6; --ok-bg: #1f3428; --warn: #f0bf6a; --warn-bg: #3a2e18;
+  --none: #a3a199; --none-bg: #2b3031; --danger: #ff8b7e;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]), :root[data-theme="system"] {
     --paper: #16191a; --card: #202526; --ink: #ece7dc; --muted: #9c9a92; --line: #333a3b;
     --accent: #7fbfa8; --accent-ink: #0f1a17; --gold: #e3b45a;
     --ok: #8fd6a6; --ok-bg: #1f3428; --warn: #f0bf6a; --warn-bg: #3a2e18;
     --none: #a3a199; --none-bg: #2b3031; --danger: #ff8b7e;
+    color-scheme: dark;
   }
+}
+[data-theme="black"] {
+  --paper: #000; --card: #121314; --ink: #f2f2f0; --muted: #8e8e93; --line: #2a2a2c;
+  --accent: #7fbfa8; --accent-ink: #06110d; --gold: #e3b45a;
+  --ok: #8fd6a6; --ok-bg: #12261a; --warn: #f0bf6a; --warn-bg: #2e2412;
+  --none: #a1a1a6; --none-bg: #1e1f20; --danger: #ff8b7e;
+  color-scheme: dark;
+}
+[data-theme="sage"] {
+  --paper: #edf1e8; --card: #f9fbf6; --ink: #1e2a22; --muted: #627062; --line: #d5dfcf;
+  --accent: #3f6b4f; --accent-ink: #fff; --gold: #a97b25;
+  --ok: #2f7a4a; --ok-bg: #dcefe0; --warn: #8f5507; --warn-bg: #f7e8cc;
+  --none: #627062; --none-bg: #e1e8db; --danger: #a63a2f;
+  color-scheme: light;
+}
+[data-theme="ocean"] {
+  --paper: #e9f0f5; --card: #f8fbfd; --ink: #142230; --muted: #5a6a77; --line: #d1dfe9;
+  --accent: #1f5f8b; --accent-ink: #fff; --gold: #b7802a;
+  --ok: #2b7448; --ok-bg: #dcefe3; --warn: #8f5507; --warn-bg: #f8e9cf;
+  --none: #5a6a77; --none-bg: #dde7ee; --danger: #a63a2f;
+  color-scheme: light;
+}
+[data-theme="rose"] {
+  --paper: #f7edec; --card: #fffafa; --ink: #2b1d20; --muted: #7a6266; --line: #ebd8d8;
+  --accent: #9b3d55; --accent-ink: #fff; --gold: #b07f2a;
+  --ok: #2f7a4a; --ok-bg: #e2f1e6; --warn: #925807; --warn-bg: #f9ead0;
+  --none: #7a6266; --none-bg: #efe1e0; --danger: #b0302a;
+  color-scheme: light;
+}
+[data-theme="dusk"] {
+  --paper: #1a1926; --card: #242332; --ink: #e9e6f2; --muted: #a09cb3; --line: #363447;
+  --accent: #b4a2ff; --accent-ink: #17142a; --gold: #e7b85c;
+  --ok: #8fd6a6; --ok-bg: #1e3229; --warn: #f0bf6a; --warn-bg: #382d1a;
+  --none: #a9a5bb; --none-bg: #2d2b3d; --danger: #ff8b9a;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--paper); color: var(--ink); }
+html { transition: background-color .2s ease; }
 body {
   font: 16px/1.4 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -49,7 +88,14 @@ button, input, textarea { font: inherit; color: inherit; }
   backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 0.5px solid transparent;
 }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .topbar h1 { font: 700 32px/1.1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+.icon-btn {
+  flex: none; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 22px;
+  background: none; color: var(--accent); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.icon-btn:active { background: var(--none-bg); }
 
 main { padding: 4px 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px); }
 .view { display: none; }
@@ -74,7 +120,7 @@ button.card:active { transform: scale(.99); }
 img.cover.broken, img.cover:not([src]) { color: transparent; font-size: 0; }
 .cover-fallback {
   display: flex; align-items: flex-end; padding: 6px;
-  color: #fff; font: 600 10px/1.15 var(--serif); overflow: hidden;
+  color: var(--accent-ink); font: 600 10px/1.15 var(--serif); overflow: hidden;
 }
 .card h3 { font: 600 17px/1.25 var(--serif); margin: 0 0 2px; }
 .card .by { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
@@ -254,3 +300,24 @@ img.cover.broken, img.cover:not([src]) { color: transparent; font-size: 0; }
 .i-summary b { font-variant-numeric: tabular-nums; }
 .i-summary li.sub { padding-left: 16px; color: var(--muted); font-size: 14px; }
 .i-unmatched { margin: 0 0 12px; padding-left: 18px; font-size: 13px; color: var(--ink); }
+
+/* Theme menu */
+.theme-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 14px; }
+.theme-opt {
+  display: flex; flex-direction: column; gap: 8px; padding: 8px; cursor: pointer; text-align: left;
+  background: var(--card); color: var(--ink); border: 0.5px solid var(--line); border-radius: 14px;
+}
+.theme-opt[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: -1px; }
+.theme-name { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; padding: 0 4px 2px; }
+.theme-name .check { color: var(--accent); visibility: hidden; }
+.theme-opt[aria-checked="true"] .check { visibility: visible; }
+.swatch {
+  display: flex; height: 64px; border-radius: 9px; overflow: hidden;
+  border: 0.5px solid rgb(0 0 0 / .12);
+}
+.swatch > span {
+  flex: 1; background: var(--paper); padding: 9px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+}
+.swatch i { display: block; height: 7px; border-radius: 4px; background: var(--ink); width: 70%; }
+.swatch i + i { background: var(--muted); width: 45%; }
+.swatch b { display: block; height: 12px; width: 34px; border-radius: 6px; background: var(--accent); }

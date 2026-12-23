@@ -491,6 +491,53 @@ $('#i-close').addEventListener('click', () => {
 });
 importSheet.addEventListener('click', (e) => { if (e.target === importSheet) importSheet.close(); });
 
+// ---------- themes ----------
+const THEMES = [
+  { id: 'system', name: 'System' },
+  { id: 'paper', name: 'Paper' },
+  { id: 'night', name: 'Night' },
+  { id: 'black', name: 'Black' },
+  { id: 'sage', name: 'Sage' },
+  { id: 'ocean', name: 'Ocean' },
+  { id: 'rose', name: 'Rose' },
+  { id: 'dusk', name: 'Dusk' },
+];
+const themesSheet = $('#themes');
+const swatch = (id) => `<span data-theme="${id}"><i></i><i></i><b></b></span>`;
+
+function currentTheme() {
+  return document.documentElement.dataset.theme || 'system';
+}
+
+function applyTheme(id) {
+  document.documentElement.dataset.theme = id;
+  localStorage.setItem('theme', id);
+  // Match Safari's status bar / toolbar tint to the page.
+  const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+  $('#theme-color').setAttribute('content', paper);
+  renderThemes();
+}
+
+function renderThemes() {
+  const now = currentTheme();
+  $('#theme-list').innerHTML = THEMES.map((t) => `
+    <button type="button" class="theme-opt" role="radio" aria-checked="${t.id === now}" data-set-theme="${t.id}">
+      <span class="swatch" aria-hidden="true">${t.id === 'system' ? swatch('paper') + swatch('night') : swatch(t.id)}</span>
+      <span class="theme-name">${t.name}<span class="check" aria-hidden="true">✓</span></span>
+    </button>`).join('');
+}
+
+$('#theme-btn').addEventListener('click', () => { renderThemes(); themesSheet.showModal(); });
+$('#theme-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set-theme]');
+  if (b) applyTheme(b.dataset.setTheme);
+});
+$('#t-done').addEventListener('click', () => themesSheet.close());
+themesSheet.addEventListener('click', (e) => { if (e.target === themesSheet) themesSheet.close(); });
+// "System" follows the iPhone switching between light and dark.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(currentTheme()));
+applyTheme(currentTheme());
+
 // ---------- boot ----------
 await loadBooks();
 go(['books', 'add', 'recs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'books');

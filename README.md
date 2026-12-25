@@ -1,4 +1,4 @@
-# Shelf
+# momsbookshelf
 
 Reading log with book recommendations and Hellertown Area Library availability.
 
@@ -17,7 +17,7 @@ Env vars: `PORT`, `HOST`, `DB_FILE` (default `data/shelf.db`).
 
 1. In Safari, open <https://www.goodreads.com/review/import>.
 2. Tap **Export Library** and download the file.
-3. In Shelf: **Add → Import from Goodreads**.
+3. In momsbookshelf: **Add → Import from Goodreads**.
 
 Only the read shelf is imported. Re-importing skips books already added.
 

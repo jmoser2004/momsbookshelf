@@ -1,6 +1,6 @@
 {
-  "name": "Shelf — reading log & Hellertown picks",
-  "short_name": "Shelf",
+  "name": "momsbookshelf",
+  "short_name": "momsbookshelf",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5efe3",

@@ -216,6 +216,6 @@ process.on('SIGTERM', shutdown);
 server.listen(PORT, HOST, () => {
   const lan = Object.values(os.networkInterfaces()).flat()
     .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
-  console.log(`BookSearch running at http://localhost:${PORT}  (database: ${DB_FILE})`);
+  console.log(`momsbookshelf running at http://localhost:${PORT}  (database: ${DB_FILE})`);
   for (const ip of lan) console.log(`  On your iPhone (same Wi-Fi): http://${ip}:${PORT}`);
 });
